@@ -1,8 +1,12 @@
 import fs from "node:fs";
 import path from "node:path";
+import type { CSSProperties } from "react";
 import Link from "next/link";
+import Image from "next/image";
+import CloseMenusOnNavigate from "../../CloseMenusOnNavigate";
 import GalleryLightbox from "../../GalleryLightbox";
 import PriceInquiryModal from "../../PriceInquiryModal";
+import SessionInquiryChoice from "../../SessionInquiryChoice";
 import { getPortfolioSession, portfolioSessions } from "../../portfolioData";
 
 const imageExtensions = new Set([".jpg", ".jpeg", ".png", ".webp"]);
@@ -62,6 +66,7 @@ export default async function PortfolioSessionPage({
   if (!session) {
     return (
       <main className="session-page">
+        <CloseMenusOnNavigate />
         <PriceInquiryModal />
         <nav className="session-nav">
           <Link className="session-back-link" href="/#photo">
@@ -79,9 +84,11 @@ export default async function PortfolioSessionPage({
     session.cover,
     ...folderImages.filter((image) => image !== session.cover),
   ];
+  const isFamilySession = session.slug === "family-1";
 
   return (
     <main className="session-page">
+      <CloseMenusOnNavigate />
       <PriceInquiryModal />
       <nav className="session-nav">
         <Link className="session-back-link" href="/#photo">
@@ -96,8 +103,32 @@ export default async function PortfolioSessionPage({
             <h1>{session.title}</h1>
           </header>
 
-          <figure className="session-cover">
-            <img src={session.cover} alt={session.title} />
+          <figure
+            className={`session-cover ${isFamilySession ? "session-cover-legacy" : ""}`}
+            style={
+              {
+                "--session-cover-aspect": session.coverAspect,
+              } as CSSProperties
+            }
+          >
+            {isFamilySession ? (
+              <Image
+                src={session.cover}
+                alt={session.title}
+                width={5790}
+                height={3259}
+                priority
+                sizes="(max-width: 900px) 92vw, 34vw"
+              />
+            ) : (
+              <Image
+                src={session.cover}
+                alt={session.title}
+                fill
+                priority
+                sizes="(max-width: 900px) 92vw, 34vw"
+              />
+            )}
           </figure>
 
           <ul className="session-meta">
@@ -108,13 +139,9 @@ export default async function PortfolioSessionPage({
 
           <p className="session-description">{session.description}</p>
 
-          <button
-            className="session-inquiry inquiry-trigger"
-            data-inquiry={`Заявка на съемку: ${session.title}`}
-            type="button"
-          >
-            Оставить заявку
-          </button>
+          <SessionInquiryChoice
+            initialMessage={`Заявка на съемку: ${session.title}`}
+          />
         </aside>
 
         <div className="session-content">

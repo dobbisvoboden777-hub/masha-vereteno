@@ -1,0 +1,9 @@
+RESEND_API_KEY=
+RESEND_FROM_EMAIL=
+INQUIRY_EMAIL=clumsy-ya@mail.ru
+
+TELEGRAM_BOT_TOKEN=
+TELEGRAM_CHAT_ID=781966484
+
+GOOGLE_SHEETS_WEBHOOK_URL=https://script.google.com/macros/s/AKfycbwbjrSpgc0v4gthu6dNhqY8HE7ZJxHTABNgbQXxR_VpYhi8KMIfq6aNFxIj680rRxm4/exec
+GOOGLE_SHEETS_WEBHOOK_SECRET=masha_vereteno_site_2026_secret

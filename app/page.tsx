@@ -1,26 +1,148 @@
-import Link from "next/link";
+﻿import Link from "next/link";
+import Image from "next/image";
+import fs from "node:fs";
+import path from "node:path";
+import CloseMenusOnNavigate from "./CloseMenusOnNavigate";
+import LazyVideo, { type VideoItem } from "./LazyVideo";
 import ScrollState from "./ScrollState";
 import ContactForm from "./ContactForm";
 import PriceInquiryModal from "./PriceInquiryModal";
 import { portfolioSections, portfolioSessions } from "./portfolioData";
 
-const videoServices = [
-  "Свадебный фильм",
-  "Событие",
-  "Репортаж",
+const videoExtensions = new Set([".mp4"]);
+const videoTitles: Record<string, string> = {
+  "video-horizontal-01": "У ЗАГСа",
+  "video-horizontal-02": "Роспись и прогулка",
+  "video-horizontal-03": "Выступление кавер-группы",
+  "video-vertical-01": "Музыкальный фестиваль в лавандовых полях",
+  "video-vertical-02": "Крымский оперный балл",
+};
+
+const faqItems = [
+  {
+    question: "Как забронировать дату?",
+    answer:
+      "Дата бронируется после внесения задатка. После этого я закрепляю дату за вами и мы фиксируем основные условия съемки.",
+  },
+  {
+    question: "Вы работаете по договору?",
+    answer:
+      "Да, для свадебных и крупных съемок я работаю по договору. В нем прописываются дата, формат съемки, стоимость, сроки и условия переноса.",
+  },
+  {
+    question: "Что входит в стоимость съемки?",
+    answer:
+      "В стоимость входит сама съемка, базовая обработка фотографий, подготовка материала к передаче и загрузка готовых файлов на облачный диск. Точный состав зависит от выбранного тарифа.",
+  },
+  {
+    question: "Когда будут готовы фотографии?",
+    answer:
+      "Срок зависит от формата и объема съемки. Обычно первые кадры можно получить раньше, а полная серия передается в срок, который мы заранее обсуждаем.",
+  },
+  {
+    question: "Можно ли заказать только видео?",
+    answer: "Да, можно заказать отдельно видеосъемку или съемку фото + видео.",
+  },
+  {
+    question: "Что если мы не умеем позировать?",
+    answer:
+      "Это нормально. Я подсказываю, как встать, куда посмотреть и что делать в кадре, чтобы съемка выглядела живой и естественной.",
+  },
+  {
+    question: "Можно ли перенести съемку?",
+    answer:
+      "Да, перенос возможен по согласованию. Если новая дата свободна, мы подбираем другой день.",
+  },
+  {
+    question: "Вы снимаете за пределами Москвы?",
+    answer:
+      "Да, возможны съемки в Москве, области и выездные съемки. Условия выезда обсуждаются отдельно.",
+  },
+  {
+    question: "Как вы передаете готовые материалы?",
+    answer:
+      "Готовые фотографии и видео я передаю через облачный диск ссылкой, которую можно открыть с телефона или компьютера.",
+  },
+  {
+    question: "Что важно знать про свет и лазеры на мероприятиях?",
+    answer:
+      "Если на площадке используются лазеры или световое оборудование, которое может повредить матрицу камеры, я оставляю за собой право не снимать в таких условиях или временно прекратить съемку до устранения риска.",
+  },
 ];
 
+function getVideoItems(): VideoItem[] {
+  const videosDir = path.join(process.cwd(), "public", "videos");
+  const optimizedDir = path.join(videosDir, "optimized");
+  const postersDir = path.join(videosDir, "posters");
+
+  if (!fs.existsSync(videosDir) && !fs.existsSync(optimizedDir)) {
+    return [];
+  }
+
+  const sourceDir = fs.existsSync(optimizedDir) ? optimizedDir : videosDir;
+  const files = fs
+    .readdirSync(sourceDir)
+    .filter((file) => videoExtensions.has(path.extname(file).toLowerCase()))
+    .sort((a, b) => a.localeCompare(b, "ru"));
+  const hasNamedVertical = files.some((file) =>
+    /vertical|vert|portrait/i.test(path.parse(file).name)
+  );
+
+  return files.map((file, index) => {
+      const baseName = path.parse(file).name;
+      const optimizedPath = path.join(optimizedDir, file);
+      const posterWebpPath = path.join(postersDir, `${baseName}.webp`);
+      const posterJpgPath = path.join(postersDir, `${baseName}.jpg`);
+      const orientation = /vertical|vert|portrait/i.test(baseName)
+        || (!hasNamedVertical && files.length === 5 && index >= 3)
+        ? "vertical"
+        : "horizontal";
+
+      return {
+        title:
+          videoTitles[baseName] ??
+          baseName
+            .replace(/[-_]+/g, " ")
+            .replace(/\b\w/g, (letter) => letter.toUpperCase()),
+        src: fs.existsSync(optimizedPath)
+          ? `/videos/optimized/${file}`
+          : `/videos/${file}`,
+        poster: fs.existsSync(posterWebpPath)
+          ? `/videos/posters/${baseName}.webp`
+          : fs.existsSync(posterJpgPath)
+            ? `/videos/posters/${baseName}.jpg`
+            : undefined,
+        orientation,
+      };
+    });
+}
+
 export default function Home() {
+  const videoItems = getVideoItems();
+  const horizontalVideos = videoItems.filter(
+    (video) => video.orientation === "horizontal"
+  );
+  const verticalVideos = videoItems.filter((video) => video.orientation === "vertical");
+  const orderedMobileVideos = [...horizontalVideos, ...verticalVideos];
+
   return (
     <main id="top">
       <ScrollState />
+      <CloseMenusOnNavigate />
       <PriceInquiryModal />
 
       <header className="site-header">
 
         <a className="brand" href="#top" aria-label="Наверх">
 
-          <img src="/images/logo-mv-frame.png" alt="Мария Веретельник" />
+          <Image
+            src="/images/logo-mv-frame.png"
+            alt="Мария Веретельник"
+            width={276}
+            height={184}
+            priority
+            sizes="72px"
+          />
           <span>:&nbsp;Фотография&nbsp;и&nbsp;видео&nbsp;·&nbsp;Москва&nbsp;/&nbsp;мир</span>
 
         </a>
@@ -29,9 +151,10 @@ export default function Home() {
   <a className="nav-home" href="#top">Наверх</a>
   <a href="#photo">Фотография</a>
   <a href="#video">Видеосъемка</a>
-  <a href="#prices">Стоимость</a>
   <a href="#reviews">Отзывы</a>
+  <a href="#prices">Стоимость</a>
   <a href="#contacts">Контакты</a>
+  <a href="#faq">Вопросы</a>
 </nav>
 
         <details className="mobile-menu">
@@ -45,9 +168,10 @@ export default function Home() {
             <a className="nav-home" href="#top">Наверх</a>
             <a href="#photo">Фотография</a>
             <a href="#video">Видеосъемка</a>
-            <a href="#prices">Стоимость</a>
             <a href="#reviews">Отзывы</a>
+            <a href="#prices">Стоимость</a>
             <a href="#contacts">Контакты</a>
+            <a href="#faq">Вопросы</a>
           </nav>
         </details>
 
@@ -85,9 +209,12 @@ export default function Home() {
 
         <div className="hero-image">
 
-          <img
+          <Image
             src="/images/hero.jpg"
             alt="Мария Веретельник"
+            fill
+            priority
+            sizes="(max-width: 768px) 100vw, 46vw"
           />
 
         </div>
@@ -102,6 +229,10 @@ export default function Home() {
           const sessions = portfolioSessions.filter(
             (session) => session.category === section.id
           );
+          const sectionExtraDescription =
+            section.id === "family" || section.id === "holiday"
+              ? sessions[0]?.description
+              : null;
 
           return (
 <section
@@ -119,6 +250,10 @@ export default function Home() {
 
               <p>{section.description}</p>
 
+              {sectionExtraDescription ? (
+                <p className="story-session-note">{sectionExtraDescription}</p>
+              ) : null}
+
             </div>
 
             <div className={`story-gallery session-cards ${section.id}`}>
@@ -129,14 +264,17 @@ export default function Home() {
                   key={session.slug}
                 >
                   <figure>
-                    <img src={session.cover} alt={session.title} />
-                    <div className="session-card-overlay" aria-hidden="true">
-                      <p>{session.description}</p>
-                      <em>Открыть съемку</em>
-                    </div>
+                    <Image
+                      src={session.cover}
+                      alt={session.title}
+                      fill
+                      sizes="(max-width: 768px) 92vw, (max-width: 1200px) 42vw, 30vw"
+                    />
+                    <span className="session-card-view-label">Смотреть съемку →</span>
                   </figure>
                   <h3>{session.title}</h3>
                   <p>{session.description}</p>
+                  <span className="session-card-link">Смотреть съемку →</span>
                 </Link>
               ))}
             </div>
@@ -151,41 +289,139 @@ export default function Home() {
 
   <p>Видео</p>
 
-  <h2>Фильмы о событиях</h2>
+</div>
+
+{videoItems.length > 0 ? (
+  <div className="video-grid">
+    <div className="video-column video-column-horizontal">
+      {horizontalVideos.map((video) => (
+        <LazyVideo
+          key={video.src}
+          video={video}
+          videos={orderedMobileVideos}
+          index={orderedMobileVideos.findIndex((item) => item.src === video.src)}
+        />
+      ))}
+      {horizontalVideos.length < 4
+        ? Array.from({ length: 4 - horizontalVideos.length }).map((_, index) => (
+            <div
+              className="video-placeholder"
+              key={`video-placeholder-${index}`}
+              aria-hidden="true"
+            />
+          ))
+        : null}
+    </div>
+
+    <div className="video-column video-column-vertical">
+      {verticalVideos.map((video) => (
+        <LazyVideo
+          key={video.src}
+          video={video}
+          videos={orderedMobileVideos}
+          index={orderedMobileVideos.findIndex((item) => item.src === video.src)}
+        />
+      ))}
+    </div>
+
+    <div className="video-mobile-list">
+      {orderedMobileVideos.map((video, index) => (
+        <LazyVideo
+          key={video.src}
+          video={video}
+          videos={orderedMobileVideos}
+          index={index}
+        />
+      ))}
+    </div>
+  </div>
+) : (
+  <div className="video-empty" aria-hidden="true"></div>
+)}
+
+</section>
+
+
+
+<section
+  className="reviews"
+  id="reviews"
+>
+
+<div className="section-head">
+
+  <p>
+
+    Отзывы
+
+  </p>
+
+  <h2>
+
+    Что говорят
+    мои клиенты
+
+  </h2>
 
 </div>
 
-<div className="video-grid">
+<div className="reviews-grid">
 
-  {videoServices.map((title, index) => (
+  <article className="review-card">
 
-    <article
-      className="video-card"
-      key={title}
-    >
+    <Image
+      src="/images/review1.jpg"
+      alt="Отзыв"
+      width={1136}
+      height={760}
+      sizes="(max-width: 768px) 92vw, 24vw"
+    />
 
-      <span>
+  </article>
 
-        0{index + 1}
+  <article className="review-card review-card-stack">
 
-      </span>
+    <Image
+      src="/images/review2.1.jpg"
+      alt="Отзыв"
+      width={1090}
+      height={545}
+      sizes="(max-width: 768px) 92vw, 24vw"
+    />
 
-      <h3>
+    <Image
+      src="/images/review2.jpg"
+      alt="Отзыв"
+      width={1094}
+      height={547}
+      sizes="(max-width: 768px) 92vw, 24vw"
+    />
 
-        {title}
+  </article>
 
-      </h3>
+  <article className="review-card">
 
-      <p>
+    <Image
+      src="/images/review3.jpg"
+      alt="Отзыв"
+      width={1128}
+      height={1019}
+      sizes="(max-width: 768px) 92vw, 24vw"
+    />
 
-        Здесь будет встроено видео
-        с YouTube.
+  </article>
 
-      </p>
+  <article className="review-card">
 
-    </article>
+    <Image
+      src="/images/review4.jpg"
+      alt="Отзыв"
+      width={1020}
+      height={631}
+      sizes="(max-width: 768px) 92vw, 24vw"
+    />
 
-  ))}
+  </article>
 
 </div>
 
@@ -316,72 +552,6 @@ export default function Home() {
 
 
 <section
-  className="reviews"
-  id="reviews"
->
-
-<div className="section-head">
-
-  <p>
-
-    Отзывы
-
-  </p>
-
-  <h2>
-
-    Что говорят
-    мои клиенты
-
-  </h2>
-
-</div>
-
-<div className="reviews-grid">
-
-  <article className="review-card">
-
-    <img
-      src="/images/review1.jpg"
-      alt="Отзыв"
-    />
-
-  </article>
-
-  <article className="review-card">
-
-    <img
-      src="/images/review2.jpg"
-      alt="Отзыв"
-    />
-
-  </article>
-
-  <article className="review-card">
-
-    <img
-      src="/images/review3.jpg"
-      alt="Отзыв"
-    />
-
-  </article>
-
-  <article className="review-card">
-
-    <img
-      src="/images/review4.jpg"
-      alt="Отзыв"
-    />
-
-  </article>
-
-</div>
-
-</section>
-
-
-
-<section
 className="contacts"
 id="contacts"
 >
@@ -402,11 +572,11 @@ id="contacts"
   <div className="contacts-list">
 
     <a href="https://t.me/poetessabl" target="_blank" rel="noreferrer">
-      Telegram @poetessabl
+      Написать в Telegram
     </a>
 
     <a href="https://www.instagram.com/masha_vereteno?igsh=bWRqeXFoYTd1eGJi" target="_blank" rel="noreferrer">
-      Instagram @masha_vereteno
+      Написать в Instagram
     </a>
 
     <a href="tel:+79831745358">
@@ -417,11 +587,27 @@ id="contacts"
   </div>
 
   <div className="contacts-column">
-    <p className="contacts-subtitle">Оставить заявку</p>
+    <p className="contacts-subtitle">Обсудить съемку</p>
   <ContactForm />
   </div>
 </div>
 
+</section>
+
+<section className="faq" id="faq">
+  <div className="section-head">
+    <p>Вопросы</p>
+    <h2>Вопросы и ответы</h2>
+  </div>
+
+  <div className="faq-list">
+    {faqItems.map((item) => (
+      <details className="faq-item" key={item.question}>
+        <summary>{item.question}</summary>
+        <p>{item.answer}</p>
+      </details>
+    ))}
+  </div>
 </section>
 <footer className="footer">
 

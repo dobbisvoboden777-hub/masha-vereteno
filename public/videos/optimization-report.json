@@ -1,0 +1,42 @@
+[
+  {
+    "source": "video-horizontal-01.mp4",
+    "optimized": "optimized/video-horizontal-01.mp4",
+    "poster": "posters/video-horizontal-01.webp",
+    "sourceBytes": 77655727,
+    "optimizedBytes": 7913633,
+    "posterBytes": 29096
+  },
+  {
+    "source": "video-horizontal-02.mp4",
+    "optimized": "optimized/video-horizontal-02.mp4",
+    "poster": "posters/video-horizontal-02.webp",
+    "sourceBytes": 155748758,
+    "optimizedBytes": 11370499,
+    "posterBytes": 102686
+  },
+  {
+    "source": "video-horizontal-03.mp4",
+    "optimized": "optimized/video-horizontal-03.mp4",
+    "poster": "posters/video-horizontal-03.webp",
+    "sourceBytes": 340812790,
+    "optimizedBytes": 20676626,
+    "posterBytes": 21964
+  },
+  {
+    "source": "video-vertical-01.mp4",
+    "optimized": "optimized/video-vertical-01.mp4",
+    "poster": "posters/video-vertical-01.webp",
+    "sourceBytes": 429341756,
+    "optimizedBytes": 8321832,
+    "posterBytes": 38992
+  },
+  {
+    "source": "video-vertical-02.mp4",
+    "optimized": "optimized/video-vertical-02.mp4",
+    "poster": "posters/video-vertical-02.webp",
+    "sourceBytes": 396142492,
+    "optimizedBytes": 22706833,
+    "posterBytes": 78262
+  }
+]

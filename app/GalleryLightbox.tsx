@@ -1,6 +1,7 @@
 "use client";
 
 import { MouseEvent, useCallback, useEffect, useState } from "react";
+import Image from "next/image";
 
 type Thumbnail = {
   image: string;
@@ -69,7 +70,12 @@ export default function GalleryLightbox({
           onClick={() => setActiveIndex(index)}
           type="button"
         >
-          <img src={image} alt={`${title}: фото ${index + 1}`} />
+          <Image
+            src={image}
+            alt={`${title}: фото ${index + 1}`}
+            fill
+            sizes="(max-width: 768px) 46vw, 140px"
+          />
         </button>
       ))}
     </div>
@@ -98,10 +104,14 @@ export default function GalleryLightbox({
           >
             ←
           </button>
-          <img
-            src={images[activeIndex]}
-            alt={`${title}: фото ${activeIndex + 1}`}
-          />
+          <span className="lightbox-image-wrap">
+            <Image
+              src={images[activeIndex]}
+              alt={`${title}: фото ${activeIndex + 1}`}
+              fill
+              sizes="86vw"
+            />
+          </span>
           <button
             className="lightbox-next"
             onClick={showNext}

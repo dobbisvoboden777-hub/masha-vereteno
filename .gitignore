@@ -36,6 +36,9 @@ yarn-error.log*
 # vercel
 .vercel
 
+# keep local source videos out of git; the site uses optimized copies
+/public/videos/*.mp4
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts
