@@ -4281,6 +4281,27 @@ html[data-scrolled="true"] .site-header .nav-home{
     grid-template-columns:minmax(0,1fr) minmax(360px,.52fr) !important;
   }
 
+  .photo-story.reverse.photo-story-love-story{
+    grid-template-columns:minmax(0,1fr) minmax(500px,.42fr) !important;
+  }
+
+  .photo-story-family{
+    grid-template-columns:minmax(540px,1fr) minmax(0,520px) !important;
+  }
+
+  .photo-story.photo-story-holiday,
+  .photo-story.reverse.photo-story-holiday{
+    grid-template-columns:minmax(0,520px) minmax(540px,1fr) !important;
+  }
+
+  .photo-story-family .story-info p{
+    max-width:760px !important;
+  }
+
+  .photo-story-holiday .story-info p{
+    max-width:760px !important;
+  }
+
   .story-info,
   .photo-story.reverse .story-info{
     width:100%;
@@ -4717,5 +4738,88 @@ html[data-scrolled="true"] .site-header .nav-home{
 
   .video-modal-arrow-next{
     right:14px !important;
+  }
+}
+
+@media(min-width:769px){
+  #reviews,
+  #prices,
+  #contacts{
+    padding-top:52px !important;
+  }
+
+  #contacts{
+    padding-bottom:70px !important;
+  }
+
+  #faq{
+    padding-top:52px !important;
+  }
+
+  .hero-content,
+  .hero-image,
+  .story-info,
+  .story-gallery{
+    align-self:start !important;
+  }
+
+  .story-info,
+  .photo-story.reverse .story-info{
+    margin-top:0 !important;
+    padding-top:0 !important;
+  }
+
+  .story-info h2,
+  .photo-story .story-info h2{
+    margin-top:0 !important;
+  }
+
+  .hero-title{
+    margin-top:-10px !important;
+    margin-bottom:14px !important;
+  }
+
+  .hero{
+    row-gap:0 !important;
+  }
+
+  .hero-about h2{
+    margin-bottom:8px !important;
+  }
+
+  .hero-about p,
+  .hero-continuation p{
+    font-family:var(--font-manrope),sans-serif;
+    max-width:680px !important;
+    font-size:16px !important;
+    line-height:1.75 !important;
+    color:var(--text-light);
+    margin:0 !important;
+  }
+
+  .hero-continuation{
+    grid-column:1 / -1;
+    width:100%;
+    max-width:none;
+    margin-top:0;
+  }
+
+  .hero-continuation p{
+    max-width:none;
+  }
+}
+
+@media(max-width:768px){
+  .hero-about h2{
+    margin-bottom:10px !important;
+  }
+
+  .hero-about p,
+  .hero-continuation p{
+    font-family:var(--font-manrope),sans-serif;
+    font-size:16px;
+    line-height:1.7;
+    color:var(--text-light);
+    margin:0;
   }
 }

@@ -70,6 +70,12 @@ const faqItems = [
   },
 ];
 
+function renderTextParagraphs(text: string) {
+  return text
+    .split(/\n\s*\n/)
+    .map((paragraph) => <p key={paragraph}>{paragraph}</p>);
+}
+
 function getVideoItems(): VideoItem[] {
   const videosDir = path.join(process.cwd(), "public", "videos");
   const optimizedDir = path.join(videosDir, "optimized");
@@ -191,19 +197,23 @@ export default function Home() {
             Веретельник
 
           </h1>
-<div className="hero-about">
+          <div className="hero-about">
 
-            <h2>Снимаю вас влюбленными глазами</h2>
+            <h2>Снимаю вас влюблёнными глазами</h2>
 
             <p>
-              Меня зовут Маша. Я фотограф и видеограф. Для меня съемка — это не про позирование, а про чувства, атмосферу и доверие.
+              Меня зовут Маша. Я фотограф и видеограф.
             </p>
 
             <p>
-              Мне важно, чтобы рядом со мной человек чувствовал спокойствие. Именно тогда рождаются самые красивые кадры.
+              Достаточно наткнуться на случайную фотографию или включить видео из путешествия — и вдруг снова оказываешься там. Вспоминаешь не только место и людей, ты вспоминаешь себя, своё состояние: смех, любовь, легкость, чем был пропитан воздух, то, как ощущал себя в тот момент.
             </p>
 
-          </div>
+          <p>
+            Именно поэтому моя цель — сохранять не только события, но и состояние, которое вас наполняет в этот период, в этот момент.
+          </p>
+
+        </div>
 
         </div>
 
@@ -229,15 +239,11 @@ export default function Home() {
           const sessions = portfolioSessions.filter(
             (session) => session.category === section.id
           );
-          const sectionExtraDescription =
-            section.id === "family" || section.id === "holiday"
-              ? sessions[0]?.description
-              : null;
 
           return (
 <section
   key={section.id}
-  className={`photo-story ${
+  className={`photo-story photo-story-${section.id} ${
     section.id === "love-story" || section.id === "holiday"
       ? "reverse"
       : ""
@@ -248,11 +254,7 @@ export default function Home() {
 
               <h2>{section.title}</h2>
 
-              <p>{section.description}</p>
-
-              {sectionExtraDescription ? (
-                <p className="story-session-note">{sectionExtraDescription}</p>
-              ) : null}
+              {renderTextParagraphs(section.description)}
 
             </div>
 
@@ -273,7 +275,6 @@ export default function Home() {
                     <span className="session-card-view-label">Смотреть съемку →</span>
                   </figure>
                   <h3>{session.title}</h3>
-                  <p>{session.description}</p>
                   <span className="session-card-link">Смотреть съемку →</span>
                 </Link>
               ))}
